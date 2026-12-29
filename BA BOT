@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BA BOT</title>
+<style>
+:root{--bg:#030a2e;--card:#0a1650;--line:#1e3a9a;--cy:#22d3ff;--vio:#8b5cff;--up:#19f58c;--dn:#ff3d6e;--txt:#eaf2ff;--dim:#8fa3d9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#0b1f7a,var(--bg) 60%);color:var(--txt);min-height:100vh;padding:20px 14px 40px;overflow-x:hidden}
+.orb{position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;animation:dr 10s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translate(80px,110px) scale(1.3)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pulse{50%{opacity:.4;transform:scale(1.5)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes flow{to{background-position:300%}}
+main,#lock{max-width:440px;margin:auto}.hide{display:none!important}
+.logo{width:150px;height:150px;animation:float 3.5s ease-in-out infinite;display:block;margin:auto}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.ant{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s infinite}
+.halo{transform-origin:100px 100px;animation:spin 9s linear infinite}
+.name{text-align:center;font:800 30px system-ui;letter-spacing:3px;margin-top:4px}
+.name b{color:var(--cy);text-shadow:0 0 18px var(--cy)}
+#lock{text-align:center;padding-top:8vh}
+input{width:100%;margin-top:22px;background:#020722;color:var(--txt);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;letter-spacing:12px;font-size:22px;outline:none}
+input:focus{border-color:var(--cy);box-shadow:0 0 18px #22d3ff66}
+button{font:600 14px system-ui;color:var(--txt);cursor:pointer;border:2px solid var(--line);background:#020722;border-radius:14px;padding:12px;transition:.2s}
+button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--cy)}
+.big{width:100%;margin-top:14px;padding:16px;border:0;color:#021040;font:800 15px system-ui;letter-spacing:1px;background:linear-gradient(90deg,var(--cy),var(--vio),var(--up),var(--cy));background-size:300%;animation:flow 4s linear infinite}
+#err{color:var(--dn);min-height:22px;margin-top:8px}
+.shake{animation:shake .25s 2}
+header{display:flex;align-items:center;gap:8px;justify-content:center}
+header .logo{width:70px;height:70px}header .name{font-size:22px;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+h2{font-size:14px;color:var(--dim);margin-bottom:10px}
+select{width:100%;background:#020722;color:var(--txt);border:2px solid var(--line);border-radius:14px;padding:14px;font:600 15px system-ui;outline:none}
+select:focus{border-color:var(--cy)}
+.tf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tf button.on{border-color:var(--cy);background:linear-gradient(135deg,#1b2fa0,#0d6a8c);box-shadow:0 0 14px #22d3ff77}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.pad{height:150px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 20px system-ui;border:2px solid var(--line);background:#050f3d;color:var(--dim);transition:.3s}
+.pad svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.pad.up.lit{color:var(--up);border-color:var(--up);background:#06402b;box-shadow:0 0 40px var(--up),inset 0 0 30px #19f58c55;animation:pulse2 .9s ease-in-out infinite alternate}
+.pad.dn.lit{color:var(--dn);border-color:var(--dn);background:#430a1d;box-shadow:0 0 40px var(--dn),inset 0 0 30px #ff3d6e55;animation:pulse2 .9s ease-in-out infinite alternate}
+@keyframes pulse2{to{transform:scale(1.04)}}
+.bar{height:8px;border-radius:8px;background:#020722;margin-top:16px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--vio))}
+#status{text-align:center;margin-top:10px;color:var(--dim);font-size:14px;min-height:20px}
+.note{font-size:12px;color:var(--dim);text-align:center;margin-top:16px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* lighting */
+body::before{content:"";position:fixed;inset:-50%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 40deg,#22d3ff22 60deg,transparent 80deg 170deg,#8b5cff26 195deg,transparent 220deg 290deg,#ff3d9a1f 310deg,transparent 330deg);animation:spin 14s linear infinite}
+section{position:relative;border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#22d3ff,#8b5cff,#ff3d9a,#22d3ff) border-box;background-size:auto,300%;box-shadow:0 0 22px #5b4bff44}
+.pads{gap:18px;padding:6px 4px}
+.pad.up,.pad.dn{position:relative;color:#fff;animation:none}
+.pad.up{background:linear-gradient(160deg,#1d4ed8,#08205e);border-color:#3b82f6;box-shadow:0 0 12px #3b82f655}
+.pad.dn{background:linear-gradient(160deg,#c81e3a,#4a0815);border-color:#ff4560;box-shadow:0 0 12px #ff456055}
+.pad.up.lit{color:#fff;background:radial-gradient(circle,#60c0ff,#1450ff 70%);border-color:#bfe4ff;box-shadow:0 0 25px #2f8bff,0 0 70px #2f8bff,inset 0 0 30px #fff8;animation:beat .6s ease-in-out infinite alternate}
+.pad.dn.lit{color:#fff;background:radial-gradient(circle,#ff8a8a,#e0102f 70%);border-color:#ffd0d0;box-shadow:0 0 25px #ff2448,0 0 70px #ff2448,inset 0 0 30px #fff8;animation:beat .6s ease-in-out infinite alternate}
+.pad.lit::after{content:"";position:absolute;inset:-4px;border-radius:24px;border:3px solid currentColor;animation:wave 1.1s ease-out infinite}
+.pads:has(.lit) .pad:not(.lit){opacity:.35}
+@keyframes beat{to{transform:scale(1.06);filter:brightness(1.3)}}
+@keyframes wave{to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style></head><body>
+<div class="orb" style="background:#3b5bff;top:-80px;left:-80px"></div>
+<div class="orb" style="background:#8b5cff;bottom:-60px;right:-100px"></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#b9d4ff"/></linearGradient>
+<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3ff"/><stop offset=".5" stop-color="#8b5cff"/><stop offset="1" stop-color="#19f58c"/></linearGradient>
+<symbol id="bot" viewBox="0 0 200 200">
+ <circle class="halo" cx="100" cy="100" r="94" fill="none" stroke="url(#rg)" stroke-width="3" stroke-dasharray="70 24" stroke-linecap="round"/>
+ <line x1="100" y1="42" x2="100" y2="62" stroke="#b9d4ff" stroke-width="5"/>
+ <circle class="ant" cx="100" cy="36" r="8" fill="#22d3ff"/>
+ <path d="M60 128 L58 156 L88 138Z" fill="url(#hg)"/>
+ <rect x="48" y="60" width="104" height="82" rx="40" fill="url(#hg)"/>
+ <rect x="36" y="88" width="14" height="26" rx="7" fill="#9ec0ff"/><rect x="150" y="88" width="14" height="26" rx="7" fill="#9ec0ff"/>
+ <rect x="62" y="80" width="76" height="44" rx="22" fill="#041044"/>
+ <path d="M70 90h60" stroke="#22d3ff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+ <circle class="eye" cx="84" cy="102" r="8" fill="#22d3ff"/><circle class="eye" cx="116" cy="102" r="8" fill="#22d3ff"/>
+ <path d="M82 148l9 -10 8 6 12 -14" fill="none" stroke="#19f58c" stroke-width="0"/>
+</symbol></defs></svg>
+
+<div id="lock">
+ <svg class="logo"><use href="#bot"/></svg>
+ <div class="name"><b>BA</b> BOT</div>
+ <form id="login"><input id="pass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Password">
+ <button class="big">UNLOCK</button><p id="err" role="alert"></p></form>
+</div>
+
+<main id="app" class="hide">
+ <header><svg class="logo"><use href="#bot"/></svg><div class="name"><b>BA</b> BOT</div></header>
+ <div id="clock" style="text-align:center;margin-top:10px;font:800 24px system-ui;color:var(--cy);text-shadow:0 0 14px var(--cy)"></div>
+ <section><h2>Market</h2><select id="asset" aria-label="Market"></select></section>
+ <section><h2>Time frame</h2><div class="tf" id="tf"></div></section>
+ <div class="pads">
+  <div class="pad up" id="up"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg>UP</div>
+  <div class="pad dn" id="dn"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg>DOWN</div>
+ </div>
+ <div class="bar"><div id="fill"></div></div>
+ <div id="status">Select a time frame and generate</div>
+ <button class="big" id="gen">GENERATE SIGNAL</button>
+ <p class="note"><b style="color:#ffc542">Warning: Practice on a demo account only.</b><br>Signals are random, so do not use them with a live balance.</p>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const frames=[[5,'5s'],[10,'10s'],[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m'],[300,'5m']];
+let tf=15,timer=null,hist=[],b0;
+function clock(){const d=new Date(),o=-d.getTimezoneOffset(),a=Math.abs(o),p=n=>String(n).padStart(2,'0');
+ return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+' UTC'+(o<0?'-':'+')+p(Math.floor(a/60))+':'+p(a%60)}
+const showClock=()=>document.querySelector('#clock').textContent=clock();showClock();setInterval(showClock,1000);
+const fx=['EUR/USD','GBP/USD','USD/JPY','USD/CHF','AUD/USD','USD/CAD','NZD/USD','EUR/GBP','EUR/JPY','GBP/JPY','AUD/JPY','EUR/AUD','EUR/CAD','EUR/CHF','GBP/AUD','GBP/CAD','GBP/CHF','AUD/CAD','CAD/JPY','CHF/JPY'];
+const otc=[...fx,'USD/BDT','USD/INR','USD/PKR','USD/BRL','USD/EGP','USD/MXN','USD/IDR','USD/PHP','USD/ARS','NZD/JPY','NZD/CAD','NZD/CHF','EUR/NZD'];
+[['OTC market',otc.map(a=>a+' (OTC)')],['Real market',fx],['Crypto',['BTC/USD','ETH/USD','LTC/USD','XRP/USD']],['Commodities',['Gold','Silver','US Crude','UK Brent']]].forEach(([name,list])=>{
+ const g=document.createElement('optgroup');g.label=name;list.forEach(a=>g.append(new Option(a)));$('#asset').append(g)});
+frames.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===tf)b.className='on';
+ b.onclick=()=>{tf=v;[...$('#tf').children].forEach(c=>c.classList.toggle('on',c===b))};$('#tf').append(b)});
+$('#login').onsubmit=e=>{e.preventDefault();
+ if($('#pass').value==='6767'){$('#lock').classList.add('hide');$('#app').classList.remove('hide');return}
+ $('#err').textContent='Wrong password';$('#pass').value='';
+ const f=$('#login');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')};
+function stop(){clearInterval(timer);$('#up').classList.remove('lit');$('#dn').classList.remove('lit');$('#fill').style.width='0'}
+$('#asset').onchange=()=>{stop();$('#status').textContent='Generate a signal'};
+const MAX=10,DAY=86400000;
+let use={s:0,n:0};
+try{use=JSON.parse(localStorage.getItem('babot_use'))||use}catch(e){}
+function quota(){
+ if(use.n&&Date.now()-use.s>=DAY)use={s:0,n:0};
+ const full=use.n>=MAX,b=$('#gen');
+ b.disabled=full;b.style.opacity=full?.45:1;
+ const m=Math.ceil((use.s+DAY-Date.now())/60000);
+ $('#quota').textContent=full?'Limit reached. Try again in '+Math.floor(m/60)+'h '+m%60+'m':(MAX-use.n)+' of '+MAX+' signals left';
+}
+b0=document.createElement('p');b0.id='quota';b0.className='note';$('#gen').after(b0);quota();setInterval(quota,1000);
+$('#gen').onclick=()=>{
+ quota();if(use.n>=MAX)return;
+ if(!use.n)use.s=Date.now();
+ use.n++;
+ try{localStorage.setItem('babot_use',JSON.stringify(use))}catch(e){}
+ quota();
+ stop();
+ let up=crypto.getRandomValues(new Uint8Array(1))[0]%2===0;
+ if(hist.length>1&&hist[0]===up&&hist[1]===up)up=!up;
+ hist=[up,...hist].slice(0,2);
+ const pad=$(up?'#up':'#dn');pad.classList.add('lit');
+ const end=Date.now()+tf*1000,asset=$('#asset').value,at=clock().slice(0,8);
+ $('#status').textContent=asset;
+ timer=setInterval(()=>{
+  const left=end-Date.now();
+  if(left<=0){stop();$('#status').textContent='Signal ended. Generate a new one.';return}
+  $('#fill').style.width=(100-left/(tf*10))+'%';
+  $('#status').textContent=at+' | '+asset+': '+(up?'UP':'DOWN')+', '+Math.ceil(left/1000)+'s left';
+ },100);
+};
+</script></body></html>
